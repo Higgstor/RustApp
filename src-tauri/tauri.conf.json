@@ -1,0 +1,78 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RustApp",
+  "version": "1.0.0",
+  "identifier": "com.higgstor.rustapp",
+  "build": {
+    "frontendDist": "../settings-ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "name": "WhatsApp link",
+        "schemes": [
+          "whatsapp"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Haktan Berke Selen",
+    "copyright": "Copyright (c) 2026 Haktan Berke Selen",
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage",
+      "app",
+      "dmg",
+      "nsis",
+      "msi"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.1"
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/polkit-1/actions/com.higgstor.rustapp.policy": "resources/com.higgstor.rustapp.policy"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/polkit-1/actions/com.higgstor.rustapp.policy": "resources/com.higgstor.rustapp.policy"
+        }
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "languages": [
+          "English",
+          "Turkish",
+          "PortugueseBR",
+          "Spanish",
+          "German",
+          "French"
+        ],
+        "displayLanguageSelector": true,
+        "installMode": "currentUser",
+        "startMenuFolder": "RustApp",
+        "template": "windows/installer.nsi"
+      }
+    }
+  }
+}
