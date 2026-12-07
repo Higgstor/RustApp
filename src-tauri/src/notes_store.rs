@@ -74,11 +74,7 @@ pub fn upsert(
         return None;
     }
     let title: String = chat_title.trim().chars().take(MAX_TITLE_CHARS).collect();
-    let title = if title.is_empty() {
-        key.clone()
-    } else {
-        title
-    };
+    let title = if title.is_empty() { key.clone() } else { title };
     let body: String = content.trim().chars().take(MAX_CONTENT_CHARS).collect();
     let reminder = sanitize_reminder(reminder_at);
 
