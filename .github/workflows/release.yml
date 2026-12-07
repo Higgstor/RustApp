@@ -155,7 +155,8 @@ jobs:
           set -- src-tauri/target/release/bundle/appimage/*.AppImage
           [ -f "$1" ] || { echo "no AppImage was built" >&2; exit 1; }
           for img in "$@"; do
-            APPIMAGETOOL="$RUNNER_TEMP/appimagetool" scripts/strip-appimage-libs.sh "$img"
+            sed -i 's/\r$//' scripts/strip-appimage-libs.sh
+            APPIMAGETOOL="$RUNNER_TEMP/appimagetool" bash scripts/strip-appimage-libs.sh "$img"
             if [ -n "$RELEASE_TAG" ]; then
               gh release upload "$RELEASE_TAG" "$img" --clobber
             fi
