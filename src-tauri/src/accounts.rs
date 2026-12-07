@@ -48,9 +48,7 @@ pub fn default_color(order: u32) -> &'static str {
 }
 
 pub fn valid_hex_color(s: &str) -> bool {
-    s.len() == 7
-        && s.starts_with('#')
-        && s.as_bytes()[1..].iter().all(|b| b.is_ascii_hexdigit())
+    s.len() == 7 && s.starts_with('#') && s.as_bytes()[1..].iter().all(|b| b.is_ascii_hexdigit())
 }
 
 fn default_true() -> bool {

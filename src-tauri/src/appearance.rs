@@ -81,7 +81,12 @@ pub fn sanitize_snippets(list: Vec<Snippet>) -> Vec<Snippet> {
             continue;
         }
         let trigger = format!("/{}", clean_body.to_lowercase());
-        let text: String = item.text.trim().chars().take(MAX_SNIPPET_TEXT_CHARS).collect();
+        let text: String = item
+            .text
+            .trim()
+            .chars()
+            .take(MAX_SNIPPET_TEXT_CHARS)
+            .collect();
         if text.is_empty() || !seen.insert(trigger.clone()) {
             continue;
         }
