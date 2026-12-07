@@ -25,7 +25,7 @@
   },
   "bundle": {
     "active": true,
-    "publisher": "Haktan Berke Selen",
+    "publisher": "Higgstor",
     "copyright": "Copyright (c) 2026 Haktan Berke Selen",
     "targets": [
       "deb",

@@ -119,7 +119,7 @@ jobs:
           # run); otherwise tagName is empty so it just builds (no release
           # named after the branch). The draft is published by publish-flatpak.
           tagName: ${{ env.RELEASE_TAG }}
-          releaseName: ${{ env.RELEASE_TAG != '' && format('whatRust {0}', env.RELEASE_TAG) || '' }}
+          releaseName: ${{ env.RELEASE_TAG != '' && format('RustApp {0}', env.RELEASE_TAG) || '' }}
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: ${{ env.RELEASE_TAG != '' }}
           prerelease: false
