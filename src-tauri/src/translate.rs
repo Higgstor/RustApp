@@ -141,7 +141,10 @@ mod tests {
     #[test]
     fn percent_encodes_spaces_and_unicode() {
         assert_eq!(percent_encode("hello world!"), "hello%20world%21");
-        assert_eq!(percent_encode("merhaba çğş"), "merhaba%20%C3%A7%C4%9F%C5%9F");
+        assert_eq!(
+            percent_encode("merhaba çğş"),
+            "merhaba%20%C3%A7%C4%9F%C5%9F"
+        );
     }
 
     #[test]
