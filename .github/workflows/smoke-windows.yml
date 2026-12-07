@@ -36,8 +36,8 @@ jobs:
           $asset = $r.assets | Where-Object { $_.name -like '*_x64-setup.exe' } | Select-Object -First 1
           Invoke-WebRequest $asset.browser_download_url -OutFile setup.exe
           Start-Process .\setup.exe -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\whatRust", "$env:ProgramFiles\whatRust" -Filter whatRust.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { throw 'whatRust.exe not found after install' }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\RustApp", "$env:ProgramFiles\RustApp" -Filter RustApp.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'RustApp.exe not found after install' }
           "Installed: $($exe.FullName)"
           "EXE=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
 

@@ -180,7 +180,7 @@ pub fn get_chat_notes(window: tauri::Webview, app: AppHandle) -> Result<Vec<Chat
     crate::lock::require_unlocked(&app)?;
     let _g = crate::lock::guard(&NOTES_LOCK);
     let mut notes = load(&app).notes;
-    notes.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+    notes.sort_by_key(|a| std::cmp::Reverse(a.updated_at));
     Ok(notes)
 }
 
