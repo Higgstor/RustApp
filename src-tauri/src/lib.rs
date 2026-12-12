@@ -44,6 +44,7 @@ mod ui_health;
 mod unread;
 mod update_service;
 mod updater;
+mod wa_engine;
 mod window;
 
 // Linux only: the capability files are the same on every OS, and a second
@@ -282,6 +283,38 @@ pub fn run() {
             commands::unlock_password,
             commands::unlock_biometric,
             commands::reset_app_lock,
+            wa_engine::commands::wa_connect_account,
+            wa_engine::commands::wa_disconnect_account,
+            wa_engine::commands::wa_logout_account,
+            wa_engine::commands::wa_get_status,
+            wa_engine::commands::wa_all_statuses,
+            wa_engine::commands::wa_list_chats,
+            wa_engine::commands::wa_list_contacts,
+            wa_engine::commands::wa_sync_contacts,
+            wa_engine::commands::wa_get_messages,
+            wa_engine::commands::wa_search_messages,
+            wa_engine::commands::wa_send_text,
+            wa_engine::commands::wa_send_media,
+            wa_engine::commands::wa_send_animated_sticker,
+            wa_engine::commands::wa_get_contact_info,
+            wa_engine::commands::wa_get_avatar,
+            wa_engine::commands::wa_send_reaction,
+            wa_engine::commands::wa_delete_message,
+            wa_engine::commands::wa_mark_read,
+            wa_engine::commands::wa_set_chat_flag,
+            wa_engine::commands::wa_send_typing,
+            wa_engine::commands::wa_download_media,
+            wa_engine::commands::wa_save_media_to_downloads,
+            wa_engine::commands::wa_list_stickers,
+            wa_engine::commands::wa_save_sticker,
+            wa_engine::commands::wa_delete_sticker,
+            wa_engine::commands::wa_list_voice_clips,
+            wa_engine::commands::wa_save_voice_clip,
+            wa_engine::commands::wa_delete_voice_clip,
+            wa_engine::commands::wa_has_chat_lock_pin,
+            wa_engine::commands::wa_set_chat_lock_pin,
+            wa_engine::commands::wa_verify_chat_lock_pin,
+            wa_engine::commands::wa_export_chat,
         ])
         .setup(move |app| {
             // Menu-bar-only on macOS: load settings early (the rest of setup needs them
@@ -391,25 +424,10 @@ pub fn run() {
             // CPU/disk heavy, and booting every account at once slows the one
             // the user is waiting for. The rest follow once its chat list shows
             // (integration.rs), after a safety timeout, or when switched to.
-            if let Some(account) = accounts::startup_account(&f) {
-                window::open_account_window(handle, account, open_hidden)?;
-            }
-            dlog::log("startup: startup account built, others deferred");
-            // Idle sleep (Settings → sleep_idle_hours) for single-window mode.
-            if cfg!(windows) || sessions::enabled() {
-                let sleeper = handle.clone();
-                std::thread::spawn(move || loop {
-                    std::thread::sleep(std::time::Duration::from_secs(300));
-                    let ui = sleeper.clone();
-                    let _ = sleeper.run_on_main_thread(move || sessions::sleep_idle(&ui));
-                });
-            }
-            let deferred = handle.clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(window::DEFERRED_ACCOUNTS_TIMEOUT);
-                let ui = deferred.clone();
-                let _ = deferred.run_on_main_thread(move || window::open_deferred_accounts(&ui));
-            });
+            let wa_mgr = wa_engine::WaManager::init(handle).map_err(std::io::Error::other)?;
+            handle.manage(wa_mgr);
+            window::open_v2_main_window(handle, open_hidden)?;
+            dlog::log("startup: RustApp v2.0 native-protocol window opened");
             // tao's content view must not re-interpret keys the webview left
             // unhandled (issue #73); needs a tao window to exist.
             #[cfg(target_os = "macos")]

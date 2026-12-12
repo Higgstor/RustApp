@@ -192,6 +192,18 @@ pub fn configured_dir(configured: Option<&str>) -> Option<PathBuf> {
     }
 }
 
+/// Resolve the active download directory: user-configured folder > OS Downloads > temp dir.
+pub fn resolve_dir(app: &tauri::AppHandle) -> PathBuf {
+    use tauri::Manager;
+    let s = crate::settings::load(app);
+    if let Some(dir) = configured_dir(s.download_dir.as_deref()) {
+        return dir;
+    }
+    app.path()
+        .download_dir()
+        .unwrap_or_else(|_| std::env::temp_dir())
+}
+
 /// Move a destination chosen by the engine (which names files against the
 /// default folder) into `dir`, keeping the file name and the engine's
 /// `name (1).ext` scheme so nothing already there is overwritten.

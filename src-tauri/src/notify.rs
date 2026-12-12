@@ -498,6 +498,27 @@ pub fn show_for_account(app: &AppHandle, label: &str, title: &str, body: &str) {
         show(app, title, body);
     }
 }
+
+/// RustApp v2.0 native-protocol notification entry point. Respects global
+/// notifications toggle, quiet hours (DND), per-account notification toggle,
+/// and app lock.
+pub fn deliver_native(app: &AppHandle, account_id: &str, title: &str, body: &str) {
+    let s = crate::settings::load(app);
+    if !s.notifications || !crate::lock::is_unlocked(app) {
+        return;
+    }
+    if crate::settings::quiet_now(&s) {
+        return;
+    }
+    let f = crate::accounts::load(app);
+    if let Some(acct) = f.accounts.iter().find(|a| a.id == account_id) {
+        if !acct.notifications {
+            return;
+        }
+    }
+    let label = crate::accounts::window_label(account_id);
+    show_for_account(app, &label, title, body);
+}
 pub fn show_with_icon(app: &AppHandle, title: &str, body: &str, icon: Option<&Path>) {
     if !crate::lock::is_unlocked(app) {
         return;

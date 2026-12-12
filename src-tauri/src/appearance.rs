@@ -17,6 +17,15 @@ pub const THEMES: &[&str] = &[
     "espresso",
     "soft-light",
     "oceanic",
+    "cyberpunk",
+    "sakura",
+    "catppuccin",
+    "matrix",
+    "royal-gold",
+    "crimson",
+    "manifest",
+    "crush",
+    "aura",
 ];
 
 pub const TRANSLATE_AUTO: &str = "auto";
@@ -137,6 +146,8 @@ pub fn apply_all(app: &AppHandle, s: &Settings) {
          window.__RUSTAPP_TRANSLATE={tr_json};\
          window.__rustappSetTranslate&&window.__rustappSetTranslate({tr_json});"
     );
+    use tauri::Emitter;
+    let _ = app.emit("rustapp:settings-updated", s);
     for (label, view) in app.webviews() {
         if label.starts_with("wa-") {
             let _ = view.eval(&script);

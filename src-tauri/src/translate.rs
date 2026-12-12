@@ -112,7 +112,9 @@ pub async fn translate_text(
     text: String,
     target_lang: Option<String>,
 ) -> Result<TranslateResult, String> {
-    crate::integration::remote(&window)?;
+    if window.label() != "main" {
+        crate::integration::remote(&window)?;
+    }
     crate::lock::require_unlocked(&app)?;
     let trimmed: String = text.trim().chars().take(MAX_TEXT_CHARS).collect();
     if trimmed.is_empty() {

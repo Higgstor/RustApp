@@ -103,3 +103,6 @@ jobs:
 
       - name: RustApp feature tests (themes, snippets, translate, chat notes, voice)
         run: node --test src-tauri/resources/rustapp-features.test.mjs
+
+      - name: RustApp v2.0 i18n tests (8 languages)
+        run: node --test settings-ui/app-v2.test.mjs

@@ -30,7 +30,7 @@ pub fn local_url(u: &tauri::Url) -> bool {
     )
 }
 pub fn trusted_local(v: &Webview) -> bool {
-    (matches!(v.label(), "settings" | "lock") || v.label().starts_with("shell-"))
+    (matches!(v.label(), "main" | "settings" | "lock") || v.label().starts_with("shell-"))
         && v.url().is_ok_and(|u| local_url(&u))
 }
 fn local(v: &Webview, app: &AppHandle) -> Result<(), String> {

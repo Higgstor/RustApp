@@ -172,7 +172,9 @@ fn now_unix() -> i64 {
 
 #[tauri::command]
 pub fn get_chat_notes(window: tauri::Webview, app: AppHandle) -> Result<Vec<ChatNote>, String> {
-    crate::integration::remote(&window)?;
+    if window.label() != "main" {
+        crate::integration::remote(&window)?;
+    }
     crate::lock::require_unlocked(&app)?;
     let _g = crate::lock::guard(&NOTES_LOCK);
     let mut notes = load(&app).notes;
@@ -189,7 +191,9 @@ pub fn save_chat_note(
     content: String,
     reminder_at: Option<String>,
 ) -> Result<Option<ChatNote>, String> {
-    crate::integration::remote(&window)?;
+    if window.label() != "main" {
+        crate::integration::remote(&window)?;
+    }
     crate::lock::require_unlocked(&app)?;
     let _g = crate::lock::guard(&NOTES_LOCK);
     let mut file = load(&app);
@@ -211,7 +215,9 @@ pub fn delete_chat_note(
     app: AppHandle,
     chat_key: String,
 ) -> Result<bool, String> {
-    crate::integration::remote(&window)?;
+    if window.label() != "main" {
+        crate::integration::remote(&window)?;
+    }
     crate::lock::require_unlocked(&app)?;
     let _g = crate::lock::guard(&NOTES_LOCK);
     let mut file = load(&app);

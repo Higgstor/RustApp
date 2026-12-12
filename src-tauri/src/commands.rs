@@ -862,28 +862,30 @@ pub async fn add_account(
     let acct = accounts::add(&mut f, name);
     accounts::save(&app, &f).map_err(|e| e.to_string())?;
 
-    // In menu-bar-only mode the window is created hidden and presented as a
-    // panel right after, so no full-size window flashes.
-    let start_hidden = crate::menubar::enabled(&app);
-    if let Err(e) = crate::window::open_account_window(&app, &acct, start_hidden) {
-        // Don't leave an account behind that never got a window. The sequence
-        // number stays consumed, so a retry gets a fresh profile id.
-        f.accounts.retain(|a| a.id != acct.id);
-        accounts::save(&app, &f).map_err(|rollback| {
-            trf(
-                "{0}; e não foi possível restaurar a conta: {1}",
-                &[&e, &rollback],
-            )
-        })?;
-        return Err(e.to_string());
+    // RustApp v2.0 single native window does not spawn legacy web.whatsapp.com windows.
+    if app.get_webview_window("main").is_none() {
+        // In menu-bar-only mode the window is created hidden and presented as a
+        // panel right after, so no full-size window flashes.
+        let start_hidden = crate::menubar::enabled(&app);
+        if let Err(e) = crate::window::open_account_window(&app, &acct, start_hidden) {
+            // Don't leave an account behind that never got a window. The sequence
+            // number stays consumed, so a retry gets a fresh profile id.
+            f.accounts.retain(|a| a.id != acct.id);
+            accounts::save(&app, &f).map_err(|rollback| {
+                trf(
+                    "{0}; e não foi possível restaurar a conta: {1}",
+                    &[&e, &rollback],
+                )
+            })?;
+            return Err(e.to_string());
+        }
+        #[cfg(target_os = "macos")]
+        if start_hidden {
+            crate::window::show_account(&app, &accounts::window_label(&acct.id));
+        }
     }
     crate::tray::rebuild_menu(&app);
     crate::integration::broadcast(&app);
-    // Opens the new account as a panel: also how the user reaches its QR login.
-    #[cfg(target_os = "macos")]
-    if start_hidden {
-        crate::window::show_account(&app, &accounts::window_label(&acct.id));
-    }
 
     let is_default = accounts::startup_account(&f).is_some_and(|startup| startup.id == acct.id);
     let color = acct

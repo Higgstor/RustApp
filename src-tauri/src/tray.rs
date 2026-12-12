@@ -65,7 +65,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id("main-tray")
         .icon(Image::from_bytes(ICON_NORMAL)?)
         .icon_as_template(ICON_IS_TEMPLATE)
-        .tooltip("WhatsApp")
+        .tooltip("RustApp")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| {
@@ -103,12 +103,18 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
         })
         .on_tray_icon_event(|tray, event| {
             // Note: Linux does not deliver left-click tray events; use the menu there.
-            if let TrayIconEvent::Click {
-                button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
-                ..
-            } = &event
-            {
+            let is_activate_click = matches!(
+                &event,
+                TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                } | TrayIconEvent::DoubleClick {
+                    button: MouseButton::Left,
+                    ..
+                }
+            );
+            if is_activate_click {
                 // macOS, menu-bar mode on: the tray icon toggles the
                 // panel, anchored under this icon.
                 #[cfg(target_os = "macos")]

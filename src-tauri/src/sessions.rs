@@ -947,6 +947,7 @@ pub fn remove_view(app: &AppHandle, id: &str) -> tauri::Result<()> {
 }
 
 /// Should an account last shown `idle` ago sleep, given the setting in hours?
+#[allow(dead_code)]
 fn idle_too_long(idle: std::time::Duration, hours: u32) -> bool {
     hours > 0 && idle >= std::time::Duration::from_secs(u64::from(hours) * 3600)
 }
@@ -954,6 +955,7 @@ fn idle_too_long(idle: std::time::Duration, hours: u32) -> bool {
 /// Unload background accounts in the main window that have not been shown for
 /// `sleep_idle_hours`. Main thread. The shown account and detached windows are
 /// never touched; a sleeping account is rebuilt when switched to (activate).
+#[allow(dead_code)]
 pub fn sleep_idle(app: &AppHandle) {
     let hours = crate::settings::load(app).sleep_idle_hours;
     if hours == 0 {

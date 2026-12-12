@@ -90,6 +90,7 @@ pub fn open_account_window(app: &AppHandle, account: &Account, hidden: bool) -> 
 }
 
 /// Upper bound on how long background accounts wait for the startup account.
+#[allow(dead_code)]
 pub const DEFERRED_ACCOUNTS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(45);
 static DEFERRED_OPENED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -2018,6 +2019,12 @@ fn enable_media_windows(webview: tauri::webview::PlatformWebview, app: AppHandle
 /// On macOS a restyled window first gets its standard presentation back, and in
 /// menu-bar-only mode it opens as a panel.
 pub fn show_account(app: &AppHandle, label: &str) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return;
+    }
     #[cfg(windows)]
     {
         crate::sessions::activate(app, label);
@@ -2079,6 +2086,13 @@ pub fn show_active(app: &AppHandle) {
         crate::menubar::reveal(app, None, None);
         return;
     }
+    // RustApp v2.0 single native-protocol window ("main")
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return;
+    }
     if let Some(active) = app.try_state::<ActiveAccount>() {
         let label = crate::lock::guard(&active).clone();
         if app.get_webview(&label).is_some() {
@@ -2103,9 +2117,53 @@ pub fn show_active(app: &AppHandle) {
     }
 }
 
+/// Open the RustApp v2.0 single native-protocol window (`app.html`).
+pub fn open_v2_main_window(app: &AppHandle, hidden: bool) -> tauri::Result<()> {
+    if let Some(w) = app.get_webview_window("main") {
+        if !hidden {
+            let _ = w.show();
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+        return Ok(());
+    }
+    let builder =
+        tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("app.html".into()))
+            .title("RustApp")
+            .inner_size(1280.0, 820.0)
+            .min_inner_size(860.0, 580.0)
+            .center()
+            .resizable(true)
+            .visible(!hidden);
+
+    let win = builder.build()?;
+    let app_close = app.clone();
+    win.on_window_event(move |event| {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            if crate::settings::load(&app_close).close_to_tray {
+                api.prevent_close();
+                if let Some(w) = app_close.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
+        }
+    });
+    Ok(())
+}
+
 /// Backwards-compatible shim: single-instance + macOS Reopen call this; it now
 /// targets the active account.
 pub fn show_main(app: &AppHandle) {
+    if !crate::lock::is_unlocked(app) {
+        crate::lock::show_lock_window(app);
+        return;
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return;
+    }
     show_active(app);
 }
 
@@ -2129,6 +2187,8 @@ pub fn toggle_decision(active_visible: Option<bool>) -> ToggleAct {
 
 /// Flip the privacy blur in every account webview (not settings/lock).
 pub fn toggle_privacy_blur(app: &AppHandle) {
+    use tauri::Emitter;
+    let _ = app.emit("rustapp:toggle-privacy-blur", ());
     for (label, view) in app.webviews() {
         if crate::accounts::id_from_label(&label).is_some() {
             let _ = view.eval("window.__whatrustPrivacy&&window.__whatrustPrivacy.toggle()");
@@ -2143,6 +2203,14 @@ pub fn toggle_privacy_blur(app: &AppHandle) {
 /// while locked. The "hide" path only triggers when an account window is visible,
 /// which cannot happen while locked.
 pub fn toggle_active(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        if w.is_visible().unwrap_or(false) {
+            let _ = w.hide();
+        } else {
+            show_main(app);
+        }
+        return;
+    }
     #[cfg(windows)]
     {
         crate::sessions::toggle(app);
@@ -2197,6 +2265,30 @@ pub fn open_settings_window(app: &AppHandle) {
 }
 
 fn open_settings_window_inner(app: &AppHandle) {
+    if app.get_webview_window("main").is_some() {
+        if let Some(win) = app.get_webview_window("settings") {
+            let _ = win.show();
+            let _ = win.unminimize();
+            let _ = win.set_focus();
+            return;
+        }
+        let title = format!("RustApp — {}", tr("Configurações"));
+        if let Err(e) = tauri::WebviewWindowBuilder::new(
+            app,
+            "settings",
+            tauri::WebviewUrl::App("index.html".into()),
+        )
+        .title(&title)
+        .inner_size(860.0, 680.0)
+        .min_inner_size(680.0, 520.0)
+        .center()
+        .resizable(true)
+        .build()
+        {
+            crate::dlog::log(&format!("settings window: {e}"));
+        }
+        return;
+    }
     #[cfg(windows)]
     {
         if let Err(e) = crate::sessions::open_panel(app, None) {

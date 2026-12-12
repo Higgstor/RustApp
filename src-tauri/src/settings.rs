@@ -128,6 +128,8 @@ pub struct Settings {
     pub translate_target_lang: String,
     /// Local quick-reply snippets (e.g. `/iban`, `/adres`, `/selam`).
     pub snippets: Vec<Snippet>,
+    /// Send WhatsApp read receipts (blue ticks) when opening/viewing a chat.
+    pub send_read_receipts: bool,
 }
 
 impl Default for Settings {
@@ -178,6 +180,7 @@ impl Default for Settings {
             translate_enabled: true,
             translate_target_lang: crate::appearance::TRANSLATE_AUTO.to_string(),
             snippets: Vec::new(),
+            send_read_receipts: true,
         }
     }
 }

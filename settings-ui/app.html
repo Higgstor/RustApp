@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="default">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RustApp</title>
+  <link rel="stylesheet" href="app.css" />
+  <style id="rustapp-custom-css"></style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Discord/Ferdium-style Account Rail -->
+    <nav class="account-rail" aria-label="Accounts">
+      <div class="rail-brand" title="RustApp v2.0">RA</div>
+      <div class="rail-accounts" id="rail-accounts"></div>
+      <button class="rail-btn" id="btn-add-account" title="Add Account">
+        <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="rail-bottom">
+        <button class="rail-btn" id="btn-palette" title="Command Palette (Ctrl+K)">
+          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+        </button>
+        <button class="rail-btn" id="btn-theme-cycle" title="Switch Theme">
+          <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+        </button>
+        <button class="rail-btn" id="btn-read-receipts" title="Okundu Bilgisi (Mavi Tik)">
+          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
+        </button>
+        <button class="rail-btn" id="btn-privacy-blur" title="Privacy Blur (Ctrl+Shift+P)">
+          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="rail-btn" id="btn-open-settings" title="Settings">
+          <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 2. Chat List Sidebar -->
+    <aside class="chat-sidebar">
+      <div class="sidebar-header">
+        <div class="account-title-wrap">
+          <div class="account-title" id="active-account-name">RustApp</div>
+          <div class="account-conn-label" id="active-account-status">Disconnected</div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="btn-open-contacts" title="Contacts / New Chat">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-reconnect" title="Connect / Reconnect">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-show-hidden" title="Hidden Chats">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="chat-search" class="search-input" placeholder="Search chats or archive…" autocomplete="off" />
+      </div>
+
+      <div class="filter-pills" id="filter-pills">
+        <button class="pill active" data-filter="all" data-i18n="filterAll">All</button>
+        <button class="pill" data-filter="unread" data-i18n="filterUnread">Unread</button>
+        <button class="pill" data-filter="groups" data-i18n="filterGroups">Groups</button>
+        <button class="pill" data-filter="archived" data-i18n="filterArchived">Archived</button>
+        <button class="pill" data-filter="locked" data-i18n="filterLocked">Locked</button>
+      </div>
+
+      <div class="sync-banner" id="sync-banner">
+        <span id="sync-banner-text">Syncing…</span>
+        <span id="sync-banner-pct">0%</span>
+      </div>
+
+      <div class="hidden-bar sr-hidden" id="hidden-bar">
+        <span id="hidden-bar-title">🙈 Gizli Sohbetler</span>
+        <div class="row-gap-6">
+          <button class="btn-mini primary sr-hidden" id="btn-hide-current-inline">🙈 Aktif Sohbeti Gizle</button>
+          <button class="btn-mini" id="btn-exit-hidden">← Geri</button>
+        </div>
+      </div>
+
+      <div class="chat-list" id="chat-list"></div>
+    </aside>
+
+    <!-- 3. Main Chat Stage -->
+    <main class="chat-stage">
+      <!-- Empty / Pairing View -->
+      <section class="stage-empty" id="stage-empty">
+        <div class="qr-card" id="pairing-card">
+          <h2 id="pairing-title">Link Your WhatsApp Account</h2>
+          <p id="pairing-sub" class="muted-sub">Scan the QR code from your phone or link with your phone number.</p>
+          <div class="qr-box" id="qr-box">
+            <span class="muted-sub">Connecting…</span>
+          </div>
+          <div class="pair-code-display" id="pair-code-display"></div>
+          <div class="field-row w-full">
+            <input type="text" id="pair-phone-input" class="text-input" placeholder="905551234567" />
+            <button class="btn" id="btn-pair-phone">Get Code</button>
+          </div>
+          <div class="field-row">
+            <button class="btn primary" id="btn-connect-now">Connect</button>
+            <button class="btn danger" id="btn-logout-now">Log Out</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Chat View -->
+      <section class="stage-chat" id="stage-chat">
+        <header class="stage-header">
+          <div class="stage-peer stage-peer-btn" id="stage-peer-btn" title="Profili ve Hakkında bilgisini görüntüle">
+            <div class="avatar" id="peer-avatar">?</div>
+            <div class="min-w-0">
+              <div class="stage-title" id="peer-name">Chat</div>
+              <div class="stage-sub" id="peer-status"></div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button class="icon-btn" id="btn-chat-search" title="Sohbet İçinde Ara (Ctrl+Shift+F)">
+              <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-chat-gallery" title="Medya, Link ve Belgeler">
+              <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-select-mode" title="Select Messages (Cross-Copy)">
+              <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-chat-lock" title="Lock Chat">
+              <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-chat-hide" title="Hide Chat">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-chat-export" title="Export Chat">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="chat-search-bar sr-hidden" id="chat-search-bar">
+          <input type="text" id="chat-search-input" class="text-input flex-1" placeholder="Bu sohbette ara…" />
+          <span class="muted-sub" id="chat-search-count">0 / 0</span>
+          <button class="icon-btn" id="btn-chat-search-prev" title="Önceki">▲</button>
+          <button class="icon-btn" id="btn-chat-search-next" title="Sonraki">▼</button>
+          <button class="icon-btn" id="btn-chat-search-close" title="Kapat">✕</button>
+        </div>
+
+        <div class="cross-copy-bar" id="cross-copy-bar">
+          <span id="cross-copy-count">0 selected</span>
+          <div class="row-gap-8">
+            <button class="btn primary" id="btn-do-cross-copy">Copy Selected</button>
+            <button class="btn" id="btn-cancel-select">Cancel</button>
+          </div>
+        </div>
+
+        <div class="messages-pane" id="messages-pane"></div>
+
+        <button class="scroll-bottom-btn" id="btn-scroll-bottom" title="Scroll to bottom">
+          <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="reply-preview-bar" id="reply-preview-bar">
+          <span id="reply-preview-text"></span>
+          <button class="icon-btn" id="btn-cancel-reply">✕</button>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="snippet-popup" id="snippet-popup"></div>
+          <div class="emoji-popover sr-hidden" id="emoji-popover">
+            <div class="emoji-tabs" id="emoji-tabs"></div>
+            <div class="emoji-grid" id="emoji-grid"></div>
+          </div>
+          <input type="file" id="attach-file-input" class="sr-hidden" />
+
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <button class="icon-btn" id="btn-emoji" title="Emoji Seçici">
+                <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-attach" title="Attach File / Photo">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-open-stickers" title="Sticker Studio">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M14 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h.01M16 13h.01M9 17c1.5 1 4.5 1 6 0"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-open-trimmer" title="Video Trimmer">
+                <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-open-voice-clips" title="Quick Voice Clips">
+                <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+            </div>
+
+            <textarea id="composer-input" class="composer-input" rows="1" placeholder="Type a message…"></textarea>
+
+            <div class="composer-tools">
+              <select id="outgoing-lang" class="composer-lang-select" title="Target translation language">
+                <option value="en">EN</option>
+                <option value="tr">TR</option>
+                <option value="de">DE</option>
+                <option value="fr">FR</option>
+                <option value="es">ES</option>
+                <option value="pt-BR">PT</option>
+                <option value="ar">AR</option>
+                <option value="id">ID</option>
+              </select>
+              <button class="icon-btn" id="btn-translate-draft" title="Translate Draft (Ctrl+Shift+T)">
+                <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-record-ptt" title="Record Voice Note">
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="send-btn" id="btn-send-msg">
+                <span id="btn-send-label">Send</span>
+                <svg class="svg-ic" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Sticker Studio (Image, GIF, or Video Sticker!) -->
+  <div class="modal-backdrop" id="modal-sticker">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span data-i18n="stickerStudio">Sticker Studio</span>
+        <button class="icon-btn modal-close" data-close="modal-sticker">✕</button>
+      </div>
+      <input type="file" id="sticker-file" accept="image/*,video/*" class="sr-hidden" />
+      <button class="upload-trigger" id="btn-pick-sticker-file">🖼 Görsel, GIF veya Video Seç</button>
+
+      <!-- Image Sticker Controls -->
+      <div id="sticker-image-controls" class="col-stretch">
+        <div class="field-row">
+          <select id="sticker-shape" class="composer-lang-select">
+            <option value="square">Kare / Square</option>
+            <option value="circle">Daire / Circle</option>
+          </select>
+          <input type="color" id="sticker-border-color" value="#25d366" title="Border Color" />
+          <input type="text" id="sticker-text" class="text-input" placeholder="Üst yazı (isteğe bağlı)" />
+          <input type="text" id="sticker-name" class="text-input" placeholder="Sticker adı" />
+        </div>
+        <div class="sticker-preview-wrap">
+          <canvas id="sticker-canvas" width="512" height="512"></canvas>
+        </div>
+        <div class="field-row">
+          <button class="btn" id="btn-save-sticker">Koleksiyona Kaydet</button>
+          <button class="btn primary flex-1" id="btn-send-sticker">Sticker Olarak Gönder</button>
+        </div>
+      </div>
+
+      <!-- Video Sticker Controls (shown automatically when a video is picked!) -->
+      <div id="sticker-video-controls" class="col-stretch sr-hidden">
+        <video id="sticker-video-el" controls class="trim-video-el"></video>
+        <div class="field-row">
+          <label class="muted-sub">Başlangıç (sn): <input type="number" id="stk-vid-start" class="text-input num-input-sm" value="0" min="0" step="0.2" /></label>
+          <label class="muted-sub">Bitiş (sn): <input type="number" id="stk-vid-end" class="text-input num-input-sm" value="3" min="0.5" step="0.2" /></label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="stk-vid-audio" checked />
+            <span id="stk-vid-audio-lbl">🔊 Sesli</span>
+          </label>
+        </div>
+        <div class="field-row">
+          <input type="text" id="stk-vid-text" class="text-input flex-1" placeholder="Üst yazı (isteğe bağlı)…" />
+        </div>
+        <div class="muted-sub">Akıcı 12 FPS hareketli WebP + WhatsApp Sesli Çıkartma (maks. 3 sn).</div>
+        <div class="field-row">
+          <button class="btn primary flex-1" id="btn-send-video-sticker">🎞 Sesli / Hareketli Sticker Gönder</button>
+        </div>
+      </div>
+
+      <div class="section-label" data-i18n="savedStickers">My Stickers</div>
+      <div class="sticker-grid" id="sticker-grid"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox (with Zoom & Pan) -->
+  <div class="lightbox-backdrop" id="modal-lightbox">
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" class="lightbox-img" alt="" />
+    </div>
+    <div class="lightbox-bar">
+      <button class="btn" id="btn-lightbox-zoom-out" title="Uzaklaştır">➖</button>
+      <button class="btn" id="btn-lightbox-zoom-reset" title="Sıfırla">100%</button>
+      <button class="btn" id="btn-lightbox-zoom-in" title="Yakınlaştır">➕</button>
+      <button class="btn primary" id="btn-lightbox-download">⬇ İndir</button>
+      <button class="btn" id="btn-lightbox-close">✕ Kapat (Esc)</button>
+    </div>
+  </div>
+
+  <!-- MODAL: In-App Video Trimmer -->
+  <div class="modal-backdrop" id="modal-trimmer">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span data-i18n="videoTrimmer">Video Trimmer</span>
+        <button class="icon-btn modal-close" data-close="modal-trimmer">✕</button>
+      </div>
+      <input type="file" id="trim-file" accept="video/*" class="sr-hidden" />
+      <button class="upload-trigger" id="btn-pick-trim-file">🎬 Kırpılacak Videoyu Seç</button>
+      <video id="trim-video" controls class="trim-video-el"></video>
+      <div class="field-row">
+        <label class="muted-sub"><span data-i18n="trimStart">Başlangıç</span> (sn): <input type="number" id="trim-start" class="text-input num-input-sm" value="0" min="0" step="0.5" /></label>
+        <label class="muted-sub"><span data-i18n="trimEnd">Bitiş</span> (sn): <input type="number" id="trim-end" class="text-input num-input-sm" value="6" min="0.5" step="0.5" /></label>
+      </div>
+      <div class="field-row">
+        <select id="trim-mode" class="composer-lang-select flex-1">
+          <option value="video" id="opt-trim-video">🎬 Video olarak gönder</option>
+          <option value="gif" id="opt-trim-gif">🎞 Hareketli GIF / Sticker olarak gönder</option>
+        </select>
+        <label class="toggle-pill">
+          <input type="checkbox" id="trim-audio-toggle" checked />
+          <span id="trim-audio-label">🔊 Sesli</span>
+        </label>
+      </div>
+      <input type="text" id="trim-caption" class="text-input" placeholder="Açıklama (isteğe bağlı)" />
+      <div class="field-row">
+        <button class="btn" id="btn-trim-preview">Önizle</button>
+        <button class="btn primary flex-1" id="btn-trim-send">Kırp ve Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Clipboard / Attached Image Preview (+ View Once Toggle) -->
+  <div class="modal-backdrop" id="modal-paste">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <span id="paste-modal-title">Görsel Gönder</span>
+        <button class="icon-btn modal-close" data-close="modal-paste">✕</button>
+      </div>
+      <img id="paste-preview-img" class="paste-preview-img" alt="" />
+      <div class="field-row">
+        <input type="text" id="paste-caption-input" class="text-input" placeholder="Açıklama ekle (isteğe bağlı)…" />
+        <label class="toggle-pill" title="Tek Gönderimlik (View Once)">
+          <input type="checkbox" id="paste-view-once" />
+          <span id="paste-view-once-lbl">① Tek Gönderimlik</span>
+        </label>
+      </div>
+      <div class="field-row">
+        <button class="btn modal-close" data-close="modal-paste" id="btn-paste-cancel">İptal</button>
+        <button class="btn primary flex-1" id="btn-paste-send">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Voice Clips Panel -->
+  <div class="modal-backdrop" id="modal-voice-clips">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span data-i18n="voiceClips">Quick Voice Clips</span>
+        <button class="icon-btn modal-close" data-close="modal-voice-clips">✕</button>
+      </div>
+      <div class="field-row">
+        <input type="text" id="clip-name-input" class="text-input" placeholder="Ses klibi adı (örn: Merhaba)" />
+        <button class="btn" id="btn-clip-record">🎤 Kaydet</button>
+        <button class="btn" id="btn-clip-upload">📁 Yükle</button>
+        <input type="file" id="clip-file-input" accept="audio/*" class="sr-hidden" />
+      </div>
+      <div class="clip-list" id="clip-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Command Palette (Ctrl+K) -->
+  <div class="modal-backdrop" id="modal-palette">
+    <div class="modal-card modal-md">
+      <input type="text" id="palette-input" class="search-input" placeholder="Search chats, themes, accounts or tools…" autocomplete="off" />
+      <div class="palette-list" id="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Per-Chat Lock PIN -->
+  <div class="modal-backdrop" id="modal-pin">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <span id="pin-modal-title">Locked Chat</span>
+        <button class="icon-btn modal-close" data-close="modal-pin">✕</button>
+      </div>
+      <p id="pin-modal-desc" class="muted-sub"></p>
+      <input type="password" id="pin-input" class="text-input" placeholder="••••" autocomplete="off" />
+      <div id="pin-error" class="error-text"></div>
+      <div class="field-row">
+        <button class="btn primary flex-1" id="btn-pin-submit">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Saved Contacts / New Chat -->
+  <div class="modal-backdrop" id="modal-contacts">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>👥 Kişiler / Contacts</span>
+        <div class="row-gap-8">
+          <button class="btn" id="btn-sync-contacts">🔄 Eşitle / Sync</button>
+          <button class="icon-btn modal-close" data-close="modal-contacts">✕</button>
+        </div>
+      </div>
+      <input type="search" id="contacts-search" class="search-input" placeholder="İsim veya numara ara…" autocomplete="off" />
+      <div class="contact-list" id="contacts-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Account -->
+  <div class="modal-backdrop" id="modal-add-account">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <span data-i18n="addAccount">Add Account</span>
+        <button class="icon-btn modal-close" data-close="modal-add-account">✕</button>
+      </div>
+      <input type="text" id="add-account-name" class="text-input" placeholder="Örn: İş, Kişisel…" autocomplete="off" />
+      <div class="field-row">
+        <button class="btn primary flex-1" id="btn-confirm-add-account">Ekle / Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 19-Theme Visual Picker (Dual Light + Dark Mode!) -->
+  <div class="modal-backdrop" id="modal-themes">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <span data-i18n="themeSwitcher">Switch Theme</span>
+        <button class="icon-btn modal-close" data-close="modal-themes">✕</button>
+      </div>
+      <div class="mode-switch" id="theme-mode-switch">
+        <button class="mode-btn" data-tmode="dark">🌙 Karanlık</button>
+        <button class="mode-btn" data-tmode="light">☀️ Aydınlık</button>
+        <button class="mode-btn" data-tmode="system">💻 Sistem</button>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Chat Export -->
+  <div class="modal-backdrop" id="modal-export">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <span data-i18n="exportChat">Export Chat</span>
+        <button class="icon-btn modal-close" data-close="modal-export">✕</button>
+      </div>
+      <div class="col-stretch">
+        <button class="btn" data-export-fmt="txt">📄 Plain Text (.txt)</button>
+        <button class="btn" data-export-fmt="html">🌐 Styled Transcript (.html)</button>
+        <button class="btn primary" data-export-fmt="zip">📦 Archive Bundle (.zip)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Contact / Group Profile Info -->
+  <div class="modal-backdrop" id="modal-profile">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <span id="profile-modal-title">Kişi Bilgisi</span>
+        <button class="icon-btn modal-close" data-close="modal-profile">✕</button>
+      </div>
+      <div class="profile-hero">
+        <div class="profile-avatar-wrap" id="profile-avatar-wrap">?</div>
+        <div class="profile-name" id="profile-name">…</div>
+        <div class="profile-phone" id="profile-phone"></div>
+        <div class="profile-badges" id="profile-badges"></div>
+      </div>
+      <div class="profile-section">
+        <div class="section-label" id="profile-about-label">Hakkında</div>
+        <div class="profile-about-box" id="profile-about">Yükleniyor…</div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn" id="btn-profile-gallery">📷 Medya Galerisi</button>
+        <button class="btn" id="btn-profile-pin">📌 Sabitle</button>
+        <button class="btn" id="btn-profile-lock">🔒 Kilitle</button>
+        <button class="btn" id="btn-profile-export">⬇ Dışa Aktar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: In-Chat Media / Links / Docs Gallery -->
+  <div class="modal-backdrop" id="modal-gallery">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="gallery-modal-title">Medya, Linkler ve Belgeler</span>
+        <button class="icon-btn modal-close" data-close="modal-gallery">✕</button>
+      </div>
+      <div class="filter-pills" id="gallery-tabs">
+        <button class="pill active" data-gtab="media">📷 Medya</button>
+        <button class="pill" data-gtab="links">🔗 Linkler</button>
+        <button class="pill" data-gtab="docs">📄 Belgeler</button>
+      </div>
+      <div class="gallery-body" id="gallery-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Context Menu for Chat List (Pin / Archive / Lock / Hide) -->
+  <div class="chat-ctx-menu sr-hidden" id="chat-ctx-menu"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
